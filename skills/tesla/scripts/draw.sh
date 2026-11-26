@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: draw a diagram on filcloud from a Mermaid file (.mmd) or a command script (.jsonl), then copy <name>.png and <name>.drafftink into $DIAGRAM_DIR
+# desc: draw a diagram on filcloud from a Mermaid file (.mmd) or a command script (.jsonl), recolor it to the dark theme, then copy <name>.png and <name>.drafftink into $DIAGRAM_DIR
 # usage: draw.sh <source.mmd|source.jsonl> <name>
 set -euo pipefail
 
@@ -23,12 +23,13 @@ case $src in
     *) die "source must end in .mmd or .jsonl: $src" ;;
 esac
 
-remote=$(ssh "$host" mktemp -d)
-trap 'ssh "$host" rm -rf "$remote"' EXIT
+remote=$(ssh -n "$host" mktemp -d)
+trap 'ssh -n "$host" rm -rf "$remote"' EXIT
 
 scp -q "$src" "$host:$remote/src"
+scp -q "$(dirname "$0")/dark.py" "$host:$remote/dark.py"
 # The step results and the refusals go to stderr, so the caller sees them.
-ssh "$host" "cd $remote && $build >&2 && $bin convert out.drafftink out.png >&2"
+ssh -n "$host" "cd $remote && $build >&2 && python3 dark.py out.drafftink && $bin convert out.drafftink out.png >&2"
 scp -q "$host:$remote/out.drafftink" "$out_dir/$name.drafftink"
 scp -q "$host:$remote/out.png" "$out_dir/$name.png"
 echo "$out_dir/$name.png"

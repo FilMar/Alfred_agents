@@ -31,13 +31,18 @@ is in doubt, read its `--help` before trying variants.
      `"layer_gap": 180` in `layout` when edges have labels.
    - Mermaid circles `((...))` break words. Use boxes `[...]` or
      rounded boxes `(...)`.
+   - A hub with many nodes fanned out from it gives crossing arrows.
+     Group each part's details in a Mermaid `subgraph` and link the
+     subgraphs instead.
 4. **Draw it.**
    ```
    scripts/draw.sh <source> <name>
    ```
    `<name>` follows the essays rule: descriptive tags in English, from
-   general to specific, snake_case. It prints the two paths. A refused
-   step prints its reason on stderr: fix the source and run again.
+   general to specific, snake_case. It prints the two paths. Every
+   diagram comes out in the dark theme of the notes site:
+   `scripts/dark.py` holds the colours. A refused step prints its reason
+   on stderr: fix the source and run again.
 5. **Look at the PNG** with the Read tool. Check that every label is
    whole, every arrow shows its head, and nothing overlaps. Fix the
    source and go back to step 4 until all three hold.
