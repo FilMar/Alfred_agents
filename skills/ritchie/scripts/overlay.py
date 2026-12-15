@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Container
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -66,8 +66,8 @@ def files_of(root: Path, path: str) -> list[str]:
     return [str(p.relative_to(root)) for p in keep if not SKIP_DIRS & set(p.parts)]
 
 
-def changed_lines(root: Path) -> dict[str, set[int]]:
-    changed: dict[str, set[int]] = defaultdict(set)
+def changed_lines(root: Path) -> dict[str, Container[int]]:
+    changed: dict[str, Any] = defaultdict(set)
     current = None
     for line in git(root, "diff", "--unified=0", "HEAD").splitlines():
         if line.startswith("+++ "):
@@ -77,7 +77,8 @@ def changed_lines(root: Path) -> dict[str, set[int]]:
             start = int(hunk.group(1))
             changed[current].update(range(start, start + int(hunk.group(2) or 1)))
     for path in git(root, "ls-files", "--others", "--exclude-standard").split():
-        changed[path] = set(range(1, 1_000_000))
+        # A range holds no numbers, so many files cost no memory.
+        changed[path] = range(1, sys.maxsize)
     return changed
 
 
