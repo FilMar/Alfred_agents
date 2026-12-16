@@ -13,7 +13,7 @@ set -euo pipefail
 
 TESTS_HAT="black-core"
 BODY_HAT="white-core"
-MODEL="ollama/glm-5.3:cloud"
+MODEL="ollama/deepseek-v4.1-flash:1214-cloud"
 THINKING="high"
 TOOLS="read,write,edit,grep,find,ls"
 TIMEOUT_S=1200
