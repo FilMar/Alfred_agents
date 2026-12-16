@@ -15,7 +15,14 @@ pub struct Heading {
 #[derive(Debug)]
 pub struct Page {
     body: String,
+    title: Option<String>,
     draft: bool,
+}
+
+#[derive(Debug)]
+pub struct Part<'a> {
+    pub heading: Option<Heading>,
+    pub text: &'a str,
 }
 
 struct Span {
@@ -27,6 +34,7 @@ impl Page {
     pub fn parse(text: &str) -> Page {
         let result: Page = {
             let mut draft = false;
+            let mut title = None;
             let mut body_start = 0;
             if text.starts_with("---\n") {
                 let mut pos = 4;
@@ -37,6 +45,11 @@ impl Page {
                             .lines()
                             .filter_map(|l| l.trim().strip_prefix("draft:"))
                             .any(|value| matches!(value.trim(), "true" | "'true'"));
+                        title = text[4..pos]
+                            .lines()
+                            .find_map(|l| l.strip_prefix("title:"))
+                            .map(|value| value.trim().trim_matches(['"', '\'']).to_string())
+                            .filter(|value| !value.is_empty());
                         break;
                     }
                     pos += line.len();
@@ -44,6 +57,7 @@ impl Page {
             }
             Page {
                 body: text[body_start..].to_string(),
+                title,
                 draft,
             }
         };
@@ -60,6 +74,38 @@ impl Page {
 
     pub fn is_draft(&self) -> bool {
         self.draft
+    }
+
+    pub fn title(&self) -> Option<&str> {
+        self.title.as_deref()
+    }
+
+    pub fn parts(&self) -> Vec<Part<'_>> {
+        let body = self.body.as_str();
+        let spans = self.spans();
+        let starts: Vec<usize> = spans.iter().map(|s| s.range.start).collect();
+        let ends = starts
+            .iter()
+            .skip(1)
+            .copied()
+            .chain(std::iter::once(body.len()));
+        let first = starts.first().copied().unwrap_or(body.len());
+        let preface = (first > 0).then(|| Part {
+            heading: None,
+            text: &body[..first],
+        });
+        let result: Vec<Part<'_>> = preface
+            .into_iter()
+            .chain(spans.into_iter().zip(ends).map(|(span, end)| Part {
+                text: &body[span.range.start..end],
+                heading: Some(span.heading),
+            }))
+            .collect();
+        debug_assert!(
+            parts_cover(&result, &self.body),
+            "Page.parts: parts joined give the body"
+        );
+        result
     }
 
     pub fn toc(&self) -> Vec<Heading> {
@@ -169,6 +215,10 @@ fn ids_unique(headings: &[Heading]) -> bool {
 fn chars_fit(headings: &[Heading], body: &str) -> bool {
     let total = body.chars().count();
     headings.iter().all(|h| h.chars as usize <= total)
+}
+
+fn parts_cover(parts: &[Part<'_>], body: &str) -> bool {
+    parts.iter().map(|p| p.text).collect::<String>() == body
 }
 
 fn is_slice_of(part: &str, whole: &str) -> bool {

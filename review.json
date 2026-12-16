@@ -1,0 +1,148 @@
+{
+  "scostamenti": [
+    {
+      "testo": "Page tiene anche il titolo del frontmatter, letto in Page::parse: nello scheletro c'era title() ma non il campo",
+      "su": [
+        "Page"
+      ]
+    },
+    {
+      "testo": "Cinque aiutanti privati in più: score, offset_in, start_of e cut in search.rs, sections_of in store.rs",
+      "su": [
+        "Search",
+        "Vault"
+      ]
+    },
+    {
+      "testo": "Quattro regole aggiunte alla spec dopo l'ok, su punti che non definiva: parole senza spazio iniziale, inizio del frammento, testo prima del primo titolo, id assente per quel testo",
+      "su": [
+        "Search",
+        "Page"
+      ]
+    },
+    {
+      "testo": "Test e corpi scritti da due sottoagenti Claude separati, non da th_write.sh: GLM esaurisce i token in uscita prima di scrivere il file. Titolo e precedenza del percorso esatto scritti a mano",
+      "su": [
+        "Search",
+        "Vault",
+        "Page",
+        "Cli",
+        "Routes"
+      ]
+    },
+    {
+      "testo": "Difetto noto: se la parola è nel nome della pagina le sezioni pareggiano e il frammento può essere la riga Fonte",
+      "su": [
+        "Search"
+      ]
+    }
+  ],
+  "derive": [],
+  "giri": [
+    "si, confermo"
+  ],
+  "metriche": "tools/alfred/src/vault/page.rs:121  section                      logic=7   inv=1  computes\ntools/alfred/src/vault/page.rs:135  spans                        logic=31  inv=1  computes\ntools/alfred/src/vault/search.rs:34  of                           logic=15  inv=2  computes\ntools/alfred/src/vault/search.rs:99  rank                         logic=25  inv=3  computes\ntools/alfred/src/vault/store.rs:66  page                         logic=11  inv=1  computes\ntools/alfred/src/vault/store.rs:85  find                         logic=2   inv=3  computes\ntools/alfred/src/vault/store.rs:135  pages                        logic=4   inv=1  computes\n\n53 functions  median=6  mean=7.8  max=31  over40=0  flagged=7  files over350=0\n",
+  "test": {
+    "passati": 707,
+    "falliti": 0,
+    "nuovi": 70
+  },
+  "mutanti": [
+    {
+      "mutazione": "tetto 10 -> 9",
+      "ucciso": true
+    },
+    {
+      "mutazione": "frammento 200 -> 199",
+      "ucciso": true
+    },
+    {
+      "mutazione": "cerca anche a metà parola",
+      "ucciso": true
+    },
+    {
+      "mutazione": "nome letto dal titolo di sezione",
+      "ucciso": true
+    },
+    {
+      "mutazione": "titolo letto dal testo",
+      "ucciso": true
+    },
+    {
+      "mutazione": "peso del posto ignorato",
+      "ucciso": true
+    },
+    {
+      "mutazione": "rarità ignorata",
+      "ucciso": true
+    },
+    {
+      "mutazione": "accenti tenuti",
+      "ucciso": true
+    },
+    {
+      "mutazione": "punteggio zero tenuto",
+      "ucciso": true
+    },
+    {
+      "mutazione": "sezione non migliore",
+      "ucciso": true
+    },
+    {
+      "mutazione": "parità in ordine inverso",
+      "ucciso": true
+    },
+    {
+      "mutazione": "titolo della pagina ignorato",
+      "ucciso": true
+    },
+    {
+      "mutazione": "frammento sempre dall'inizio",
+      "ucciso": true
+    },
+    {
+      "mutazione": "testo iniziale scartato",
+      "ucciso": true
+    },
+    {
+      "mutazione": "pagina vuota scartata",
+      "ucciso": true
+    },
+    {
+      "mutazione": "testo iniziale vuoto tenuto",
+      "ucciso": true
+    },
+    {
+      "mutazione": "bordo della parola a 200",
+      "ucciso": true
+    },
+    {
+      "mutazione": "percorso esatto ignorato",
+      "ucciso": true
+    },
+    {
+      "mutazione": "bozze nella ricerca",
+      "ucciso": true
+    },
+    {
+      "mutazione": "virgolette tenute nel titolo",
+      "ucciso": true
+    },
+    {
+      "mutazione": "testo iniziale di un carattere perso",
+      "ucciso": true
+    },
+    {
+      "mutazione": "sezione non stampata",
+      "ucciso": true
+    },
+    {
+      "mutazione": "link non ripuliti",
+      "ucciso": true
+    },
+    {
+      "mutazione": "NoWords dà 404",
+      "ucciso": true
+    }
+  ]
+}

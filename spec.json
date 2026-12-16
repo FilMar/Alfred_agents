@@ -1,0 +1,182 @@
+{
+  "feature": "alfred vault search",
+  "entita": [
+    {
+      "id": "Page",
+      "codice": [
+        "tools/alfred/src/vault/page.rs"
+      ],
+      "stato": "il testo di una pagina, il titolo del frontmatter, se è una bozza",
+      "fa": "si divide in parti: una per titolo, più il testo prima del primo titolo",
+      "non_fa": "non sa cosa si sta cercando",
+      "serve_a": "Vault per leggere, Search per cercare"
+    },
+    {
+      "id": "Search",
+      "codice": [
+        "tools/alfred/src/vault/search.rs"
+      ],
+      "stato": "nessuno: riceve domanda e sezioni, restituisce i risultati",
+      "fa": "normalizza le parole, dà un punteggio alle sezioni, sceglie le migliori, ritaglia il frammento",
+      "non_fa": "non legge file, non conosce sinonimi, non traduce",
+      "serve_a": "Vault, per ordinare le pagine",
+      "comanda": [
+        "Page"
+      ]
+    },
+    {
+      "id": "Vault",
+      "codice": [
+        "tools/alfred/src/vault/store.rs",
+        "tools/alfred/src/vault/mod.rs"
+      ],
+      "stato": "la cartella ~/notes sul Deck",
+      "fa": "legge tutte le pagine pubblicate a ogni ricerca; trova una pagina per nome o percorso",
+      "non_fa": "non tiene indici né cache",
+      "serve_a": "le rotte di alfred serve",
+      "comanda": [
+        "Page",
+        "Search"
+      ]
+    },
+    {
+      "id": "Routes",
+      "codice": [
+        "tools/alfred/src/vault/routes.rs"
+      ],
+      "stato": "nessuno",
+      "fa": "espone GET /vault/search?q= in JSON",
+      "non_fa": "non decide l'ordine",
+      "serve_a": "Cli",
+      "comanda": [
+        "Vault"
+      ]
+    },
+    {
+      "id": "Cli",
+      "codice": [
+        "tools/alfred/src/vault/cli.rs",
+        "tools/alfred/src/main.rs"
+      ],
+      "stato": "nessuno",
+      "fa": "stampa percorso, sezione e frammento, pronti per alfred vault read",
+      "non_fa": "non stampa JSON né punteggi",
+      "serve_a": "l'agente",
+      "cli": "alfred",
+      "comandi": [
+        "vault"
+      ]
+    }
+  ],
+  "flussi": [
+    {
+      "da": "Cli",
+      "a": "Routes",
+      "passa": "le parole cercate",
+      "torna": "al massimo 10 risultati"
+    },
+    {
+      "da": "Routes",
+      "a": "Vault",
+      "passa": "le parole cercate",
+      "torna": "i risultati, o errore se non c'è nessuna parola"
+    },
+    {
+      "da": "Vault",
+      "a": "Page",
+      "passa": "il testo di ogni file",
+      "torna": "le parti della pagina"
+    },
+    {
+      "da": "Vault",
+      "a": "Search",
+      "passa": "domanda e sezioni",
+      "torna": "i risultati in ordine"
+    }
+  ],
+  "invarianti": [
+    {
+      "testo": "Maiuscole e accenti non contano: perche trova perché",
+      "su": [
+        "Search"
+      ]
+    },
+    {
+      "testo": "Una parola cercata vale come inizio di parola: pianet trova pianeta e pianeti",
+      "su": [
+        "Search"
+      ]
+    },
+    {
+      "testo": "Non servono tutte le parole, ma una parola rara pesa più di una comune",
+      "su": [
+        "Search"
+      ]
+    },
+    {
+      "testo": "Una parola pesa 3 nel percorso o titolo della pagina, 2 nel titolo della sezione, 1 nel testo",
+      "su": [
+        "Search"
+      ]
+    },
+    {
+      "testo": "Al massimo 10 risultati, dal migliore al peggiore, uno per pagina: la sua sezione migliore",
+      "su": [
+        "Search"
+      ]
+    },
+    {
+      "testo": "Le parti di una pagina, unite, ridanno il testo intero",
+      "su": [
+        "Page"
+      ]
+    },
+    {
+      "testo": "Bozze e pagine escluse da Quartz non escono mai",
+      "su": [
+        "Vault"
+      ]
+    },
+    {
+      "testo": "Un percorso esatto vince sempre: read index apre la radice",
+      "su": [
+        "Vault"
+      ]
+    },
+    {
+      "testo": "Nessun risultato non è un errore; una domanda senza parole sì",
+      "su": [
+        "Routes",
+        "Cli"
+      ]
+    }
+  ],
+  "fatti": [
+    "Una sezione per la ricerca è il testo dal suo titolo al titolo successivo, sottosezioni escluse; read invece le include",
+    "fold mette uno spazio prima di ogni parola, così l'inizio di parola si cerca con contains",
+    "Rarità di una parola: ln(1 + sezioni totali / sezioni che la contengono). Punteggio: somma di rarità per peso del posto migliore",
+    "A parità di punteggio vince il percorso in ordine alfabetico",
+    "La correzione di read sta in Vault.locate: prima il file esatto dalla radice, poi la ricerca per nome",
+    "unicode-normalization è già una dipendenza",
+    "Tipi esterni: crate::vault::Hit { pub path: String, pub id: Option<String>, pub snippet: String, pub score: f32 }; crate::vault::VaultError ha NoWords(String), NoPage(String), Ambiguous { name, paths }, BadName(String), Io; crate::vault::page::Page si costruisce con Page::parse(&str) -> Page; i test possono importare questi tipi oltre al modulo provato",
+    "Page ha title(&self) -> Option<&str>, is_draft(&self) -> bool, body(&self) -> &str e parts(&self) -> Vec<Part>; Part { pub heading: Option<Heading>, pub text: &str }; Heading { pub level: u8, pub id: String, pub title: String, pub chars: u32 }",
+    "Page.title: il valore di title: nel frontmatter, senza spazi né virgolette singole o doppie attorno; None se manca o è vuoto. Page.parse lo salva in un campo title: Option<String> già presente",
+    "Page.parts: la prima parte ha heading None ed è il testo prima del primo titolo; manca se quel testo è vuoto. Ogni altra parte va dall'inizio del suo titolo all'inizio del titolo successivo, di qualunque livello. Il corpo vuoto dà zero parti. Si usano gli span di self.spans(), già in ordine",
+    "fold: scompone in NFD (unicode_normalization::UnicodeNormalization), toglie i segni combinanti (unicode_normalization::char::is_combining_mark), porta in minuscolo, separa le parole a ogni carattere non alfanumerico, mette uno spazio prima di ogni parola: 'Perché, L'Erede' dà ' perche l erede'. Nessuna parola dà la stringa vuota",
+    "Query.of: le parole di fold(text), distinte, nell'ordine in cui arrivano; nessuna parola dà Err(VaultError::NoWords(text.to_string()))",
+    "Section.all_of: una Section per ogni Part. name = fold di percorso, spazio, titolo della pagina; heading = fold del titolo della parte, vuoto se manca; folded = fold del testo della parte; text = testo della parte; id = id del titolo",
+    "Section.place(word): il posto migliore in cui word è inizio di parola: Name, poi Heading, poi Text, altrimenti None. word è già normalizzata da fold",
+    "rarity(word, sections): ln(1 + totale / sezioni con place(word) presente), in f32; 0.0 se nessuna la contiene",
+    "rank: scarta le sezioni con punteggio 0; tra sezioni della stessa pagina con pari punteggio vince la prima",
+    "snippet: il testo su una riga, ogni gruppo di spazi e a capo ridotto a uno spazio; al massimo 200 caratteri Unicode; parte poco prima della prima parola di text che comincia con una parola della domanda, mai a metà parola salvo che una parola sola superi il limite; senza parole trovate parte dall'inizio. I titoli Markdown in testa restano come sono",
+    "Vault.search: Query::of, poi ogni percorso di self.pages() letto e passato a Page::parse, le bozze scartate, percorso senza .md, poi Section::all_of e rank. Un file che non si legge è un errore Io",
+    "Vault.is_exact(name): true se {root}/{name}.md è pubblicato ed è un file",
+    "Nei test di Vault si crea una cartella sotto std::env::temp_dir() con nome unico per test e process id, si scrivono i file, poi Vault::new(root)",
+    "cli.search: client.get(\"/vault/search\", &[(\"q\", text)]).await come SearchReply { pub hits: Vec<Hit> } di crate::vault, poi render_hits(text, &reply.hits)",
+    "render_hits: senza risultati 'no page has: {text}\\n'. Altrimenti per ogni Hit due righe: 'path' oppure 'path  id' (due spazi), poi quattro spazi e il frammento passato da clean e senza a capo finale; nessuna riga vuota tra i risultati. cli.search non si prova nei test: serve un server",
+    "Query.words e l'argomento di place e rarity sono parole senza spazio iniziale: place aggiunge lo spazio quando cerca con contains",
+    "snippet: spazi in testa e in coda tolti. Se la prima parola trovata sta tutta nei primi 200 caratteri si parte dall'inizio; altrimenti si parte a un inizio di parola al massimo 40 caratteri prima di lei",
+    "Page.parts: un testo prima del primo titolo fatto solo di spazi o a capo è una parte, così le parti ridanno il corpo; Section.all_of scarta le parti senza titolo il cui folded è vuoto, salvo che sia l'unica parte",
+    "La parte senza titolo ha id None: il risultato apre la pagina intera"
+  ]
+}

@@ -2,7 +2,7 @@ use std::fmt::Write;
 
 use crate::client::{Client, ClientError};
 
-use super::{ReadReply, TocReply};
+use super::{Hit, ReadReply, SearchReply, TocReply};
 
 const SHORT_PAGE_CHARS: u32 = 4000;
 
@@ -25,6 +25,28 @@ pub async fn read(
             let reply: ReadReply = client.get("/vault/read", &query).await?;
             Ok(clean(&reply.text))
         }
+    }
+}
+
+pub async fn search(client: &Client, text: &str) -> Result<String, ClientError> {
+    let reply: SearchReply = client.get("/vault/search", &[("q", text)]).await?;
+    Ok(render_hits(text, &reply.hits))
+}
+
+pub(crate) fn render_hits(text: &str, hits: &[Hit]) -> String {
+    if hits.is_empty() {
+        format!("no page has: {text}\n")
+    } else {
+        hits.iter()
+            .map(|h| {
+                let head =
+                    h.id.as_ref()
+                        .map_or_else(|| h.path.clone(), |id| format!("{}  {id}", h.path));
+                let snippet = clean(&h.snippet);
+                format!("{head}\n    {}\n", snippet.trim_end_matches('\n'))
+            })
+            .collect::<Vec<String>>()
+            .concat()
     }
 }
 

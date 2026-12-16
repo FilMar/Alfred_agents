@@ -28,3 +28,4 @@ Known cost: the skip list is a copy of a Quartz setting. A change to `quartz.con
 
 - [memory_vault_read_by_name_from_the_indexes](memory_vault_read_by_name_from_the_indexes) — the read commands
 - [memory_tb_dropped_vault_holds_shared_knowledge](memory_tb_dropped_vault_holds_shared_knowledge) — why the vault exists
+- [memory_vault_search_reads_text_with_no_index](memory_vault_search_reads_text_with_no_index) — the search over the same files

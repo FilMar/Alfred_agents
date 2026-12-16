@@ -24,6 +24,10 @@ fn status_table() {
         StatusCode::BAD_REQUEST
     );
     assert_eq!(
+        status_of(&VaultError::NoWords("?".into())),
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
         status_of(&VaultError::TooLarge(1)),
         StatusCode::INTERNAL_SERVER_ERROR
     );

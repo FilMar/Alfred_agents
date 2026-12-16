@@ -1,8 +1,10 @@
 use std::path::{Path, PathBuf};
 
+use super::Hit;
 use super::TocReply;
 use super::VaultError;
 use super::page::Page;
+use super::search::{Query, Section, rank};
 
 const MAX_ENTRIES: u32 = 10_000;
 
@@ -38,6 +40,29 @@ impl Vault {
         })
     }
 
+    pub fn search(&self, text: &str) -> Result<Vec<Hit>, VaultError> {
+        let query = Query::of(text)?;
+        let sections: Vec<Section> = self
+            .pages()?
+            .iter()
+            .map(|rel| self.sections_of(rel))
+            .collect::<Result<Vec<_>, VaultError>>()?
+            .into_iter()
+            .flatten()
+            .collect();
+        Ok(rank(&query, &sections))
+    }
+
+    fn sections_of(&self, rel: &Path) -> Result<Vec<Section>, VaultError> {
+        let page = Page::parse(&std::fs::read_to_string(self.root.join(rel))?);
+        let shown = rel.with_extension("").display().to_string();
+        Ok(if page.is_draft() {
+            Vec::new()
+        } else {
+            Section::all_of(&shown, &page)
+        })
+    }
+
     fn page(&self, name: &str) -> Result<(String, Page), VaultError> {
         let path = self.find(name)?;
         let page = Page::parse(&std::fs::read_to_string(&path)?);
@@ -69,19 +94,25 @@ impl Vault {
             )),
             "Vault.find: path is published"
         );
+        debug_assert!(
+            !matches!(result, Err(VaultError::Ambiguous { .. })) || !self.is_exact(name),
+            "Vault.find: an exact path is never ambiguous"
+        );
         result
+    }
+
+    fn is_exact(&self, name: &str) -> bool {
+        let rel = PathBuf::from(format!("{name}.md"));
+        rel.is_relative() && is_published(&rel) && self.root.join(&rel).is_file()
     }
 
     fn locate(&self, name: &str) -> Result<PathBuf, VaultError> {
         let missing = || VaultError::NoPage(name.to_string());
+        if self.is_exact(name) {
+            return Ok(self.root.join(format!("{name}.md")));
+        }
         if name.contains('/') {
-            let rel = PathBuf::from(format!("{name}.md"));
-            let full = self.root.join(&rel);
-            return if is_published(&rel) && full.is_file() {
-                Ok(full)
-            } else {
-                Err(missing())
-            };
+            return Err(missing());
         }
         let hits: Vec<PathBuf> = self
             .pages()?

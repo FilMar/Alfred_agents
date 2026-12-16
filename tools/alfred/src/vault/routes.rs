@@ -4,7 +4,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde::Deserialize;
 
-use super::{ReadReply, TocReply, VaultError};
+use super::{ReadReply, SearchReply, TocReply, VaultError};
 use crate::api::ErrorReply;
 use crate::serve::{ApiError, Shared};
 
@@ -19,10 +19,16 @@ pub struct ReadQuery {
     pub id: Option<String>,
 }
 
+#[derive(Deserialize)]
+pub struct SearchQuery {
+    pub q: String,
+}
+
 pub fn router() -> Router<Shared> {
     Router::new()
         .route("/vault/toc", get(toc))
         .route("/vault/read", get(read))
+        .route("/vault/search", get(search))
 }
 
 async fn toc(
@@ -42,11 +48,21 @@ async fn read(
         .map_err(ApiError::from)
 }
 
+async fn search(
+    State(app): State<Shared>,
+    Query(q): Query<SearchQuery>,
+) -> Result<Json<SearchReply>, ApiError> {
+    app.vault
+        .search(&q.q)
+        .map(|hits| Json(SearchReply { hits }))
+        .map_err(ApiError::from)
+}
+
 pub(crate) fn status_of(error: &VaultError) -> StatusCode {
     match error {
         VaultError::NoPage(_) | VaultError::NoSection { .. } => StatusCode::NOT_FOUND,
         VaultError::Ambiguous { .. } => StatusCode::CONFLICT,
-        VaultError::BadName(_) => StatusCode::BAD_REQUEST,
+        VaultError::BadName(_) | VaultError::NoWords(_) => StatusCode::BAD_REQUEST,
         VaultError::TooLarge(_) | VaultError::Io(_) => StatusCode::INTERNAL_SERVER_ERROR,
     }
 }

@@ -129,7 +129,7 @@ updated: 2026-10-16
 | [memory_td_extractor_row_3_drops_generic_rules_and_bad_appends](memory_td_extractor_row_3_drops_generic_rules_and_bad_appends) | Row 3: a critic check drops generic rules; an append must fit the if of its rule and be an order |
 | [memory_tb_dropped_vault_holds_shared_knowledge](memory_tb_dropped_vault_holds_shared_knowledge) | v2 memory is rules, episodes and the vault; tb is not migrated |
 | [memory_vault_read_from_the_deck_checkout](memory_vault_read_from_the_deck_checkout) | serve reads the vault markdown in ~/notes on the Deck and skips what Quartz skips |
-| [memory_vault_read_by_name_from_the_indexes](memory_vault_read_by_name_from_the_indexes) | alfred vault toc and read by link name; the agent starts from the index pages |
+| [memory_vault_read_by_name_from_the_indexes](memory_vault_read_by_name_from_the_indexes) | alfred vault read by link name or path; an exact path wins; the indexes are the map |
 | [memory_hook_two_stage_tl_then_ti_rejected](memory_hook_two_stage_tl_then_ti_rejected) | No second ti search enriched with the best tl episode |
 | [memory_rules_served_on_the_same_qdrant_data](memory_rules_served_on_the_same_qdrant_data) | alfred serve serves ti rules on the same pi_identity data, embeddings from the Deck Ollama kept loaded |
 | [memory_rules_search_deadline_is_kept_by_the_server](memory_rules_search_deadline_is_kept_by_the_server) | search --timeout is applied by the server before hits are counted; the client adds a network margin |
@@ -148,6 +148,7 @@ updated: 2026-10-16
 | [memory_distill_cli_is_a_client_of_the_server](memory_distill_cli_is_a_client_of_the_server) | alfred distill is a client of POST /distill and polls the status; extractor add checks the Config |
 | [memory_distill_trigger_is_off_until_the_switch](memory_distill_runs_on_the_server_with_row_4) | The ingest trigger is off unless ALFRED_DISTILL_TRIGGER=on; it runs active with the active row |
 | [memory_hist_keeps_the_rules_injected_in_each_exchange](memory_hist_keeps_the_rules_injected_in_each_exchange) | hist keeps the rules injected in each exchange in a table of its own; the ingest fills it from the transcript |
+| [memory_vault_search_reads_text_with_no_index](memory_vault_search_reads_text_with_no_index) | alfred vault search scans the text on each call; no vectors: 10 of 10 real prompts found within one retry |
 
 ## skill
 

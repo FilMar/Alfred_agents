@@ -65,3 +65,8 @@ mod rules_refine;
 mod rules_routes;
 mod serve;
 mod store;
+mod vault_cli;
+mod vault_page;
+mod vault_search;
+mod vault_snippet;
+mod vault_store;

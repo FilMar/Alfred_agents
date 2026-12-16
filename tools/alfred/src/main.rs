@@ -63,6 +63,9 @@ enum Command {
 
 #[derive(Subcommand)]
 enum VaultCommand {
+    Search {
+        query: String,
+    },
     Read {
         name: String,
         heading: Option<String>,
@@ -100,6 +103,7 @@ async fn main() -> ExitCode {
             let reply = match Client::from_env() {
                 Err(e) => Err(e),
                 Ok(client) => match command {
+                    VaultCommand::Search { query } => cli::search(&client, &query).await,
                     VaultCommand::Read { name, heading, all } => {
                         cli::read(&client, &name, heading.as_deref(), all).await
                     }
