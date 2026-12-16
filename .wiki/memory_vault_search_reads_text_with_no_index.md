@@ -1,6 +1,6 @@
 ---
 tags: [memory, vault, alfred, search, cli]
-sources: [conversation, spec.json, review.json, tools/alfred/src/vault/search.rs]
+sources: [conversation, spec.json@cb6d511, review.json@cb6d511, tools/alfred/src/vault/search.rs]
 ---
 
 ## Decision
