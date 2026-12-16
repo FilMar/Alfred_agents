@@ -8,6 +8,7 @@ pub mod sandbox;
 pub mod skill;
 pub mod spec;
 pub mod spool;
+pub mod verdict;
 pub mod wait;
 
 #[derive(Debug, thiserror::Error)]

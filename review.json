@@ -1,0 +1,88 @@
+{
+  "scostamenti": [
+    {
+      "testo": "Il mutante sulla stampa in stderr resta vivo: i test della libreria non catturano stderr. Provata a mano con un modello inesistente",
+      "su": [
+        "stream"
+      ]
+    },
+    {
+      "testo": "I finti pi di command_runner ora dichiarano stopReason: prima uscivano con 0 senza mai finire, cioè il difetto stesso",
+      "su": [
+        "follow"
+      ]
+    },
+    {
+      "testo": "Fuori dalle entità: debate.sh scrive la sintesi in un file .part e lo rinomina solo se il run riesce",
+      "su": []
+    }
+  ],
+  "derive": [],
+  "giri": [
+    "vai: ok allo scheletro e alla correzione di debate.sh"
+  ],
+  "metriche": "tools/alfred/src/command/verdict.rs:8  verdict                      logic=18  inv=1  computes\n\n14 functions  median=11  mean=10.7  max=18  over40=0  flagged=1  files over350=0\n",
+  "test": {
+    "passati": 716,
+    "falliti": 0,
+    "nuovi": 9
+  },
+  "mutanti": [
+    {
+      "mutazione": "primo messaggio invece dell'ultimo",
+      "ucciso": true
+    },
+    {
+      "mutazione": "accetta anche altri ruoli",
+      "ucciso": true
+    },
+    {
+      "mutazione": "toolUse diventa done",
+      "ucciso": true
+    },
+    {
+      "mutazione": "length non riconosciuto",
+      "ucciso": true
+    },
+    {
+      "mutazione": "aborted perde il messaggio",
+      "ucciso": true
+    },
+    {
+      "mutazione": "error perde il messaggio",
+      "ucciso": true
+    },
+    {
+      "mutazione": "messaggio vuoto invertito",
+      "ucciso": true
+    },
+    {
+      "mutazione": "messaggio non ridotto a una riga",
+      "ucciso": true
+    },
+    {
+      "mutazione": "motivo scambiato senza risposta",
+      "ucciso": true
+    },
+    {
+      "mutazione": "motivo assente non nominato",
+      "ucciso": true
+    },
+    {
+      "mutazione": "spazi persi",
+      "ucciso": true
+    },
+    {
+      "mutazione": "tetto 300 -> 299",
+      "ucciso": true
+    },
+    {
+      "mutazione": "follow torna a dire sempre done",
+      "ucciso": true
+    },
+    {
+      "mutazione": "stderr stampa lo stato al contrario",
+      "ucciso": false
+    }
+  ]
+}

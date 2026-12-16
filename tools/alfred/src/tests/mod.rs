@@ -18,6 +18,7 @@ mod command_sandbox;
 mod command_skill;
 mod command_spec;
 mod command_spool;
+mod command_verdict;
 mod command_wait;
 mod distill_ask;
 mod distill_bench;

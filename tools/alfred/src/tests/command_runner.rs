@@ -170,7 +170,8 @@ fn fixture(name: &str, script: &str, timeout: Option<u32>) -> (Launch, JobPaths,
 }
 
 const TEXT: &str = r#"printf '%s\n' '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","delta":"hi"}}'"#;
-const END: &str = r#"printf '%s\n' '{"type":"agent_end","messages":[{"role":"assistant","content":"a"},{"role":"user","content":"b"}]}'"#;
+const END: &str = r#"printf '%s\n' '{"type":"agent_end","messages":[{"role":"assistant","content":"a","stopReason":"stop"},{"role":"user","content":"b"}]}'"#;
+const CUT: &str = r#"printf '%s\n' '{"type":"agent_end","messages":[{"role":"assistant","content":[],"stopReason":"length"}]}'"#;
 const LOG: &str = r#"printf '%s\n' '{"type":"message_update","assistantMessageEvent":{"type":"thinking_delta","delta":"hmm"}}'
 printf '%s\n' '{"type":"tool_execution_start","toolName":"bash","args":{"command":"ls"}}'
 printf '%s\n' '{"type":"tool_execution_end","toolName":"bash","result":{"ok":true},"isError":false}'"#;
@@ -190,9 +191,10 @@ type Case = (
 
 #[tokio::test]
 async fn stream_outcome_table() {
-    let cases: [Case; 7] = [
-        ("done", TEXT, None, "Done", Some("hi\n"), None, 0),
-        ("end", END, None, "Done", Some("\n"), None, 2),
+    let cases: [Case; 8] = [
+        ("done", TEXT, None, "Done", Some("hi\n"), None, 2),
+        ("end", "", None, "Done", Some("\n"), None, 2),
+        ("retry", CUT, None, "Done", Some("\n"), None, 2),
         (
             "log",
             LOG,
@@ -200,15 +202,15 @@ async fn stream_outcome_table() {
             "Done",
             None,
             Some("hmm\n[tool:bash] {\"command\":\"ls\"}\n[tool:bash] → {\"ok\":true}\n"),
-            0,
+            2,
         ),
-        ("ansi", ANSI, None, "Done", None, Some("redx"), 0),
-        ("stdin", STDIN, None, "Done", Some("hi\n"), None, 0),
+        ("ansi", ANSI, None, "Done", None, Some("redx"), 2),
+        ("stdin", STDIN, None, "Done", Some("hi\n"), None, 2),
         ("exit", "exit 3", None, "Error", None, None, 0),
         ("slow", "sleep 5", Some(1), "Timeout", None, None, 0),
     ];
     for (name, script, timeout, status, out, log, messages) in cases {
-        let (launch, paths, spec) = fixture(name, script, timeout);
+        let (launch, paths, spec) = fixture(name, &format!("{script}\n{END}"), timeout);
         let ended = stream(&launch, &paths, &spec).await;
         assert!(
             format!("{:?}", ended.status).starts_with(status),
@@ -222,6 +224,21 @@ async fn stream_outcome_table() {
         if let Some(l) = log {
             assert_eq!(std::fs::read_to_string(paths.log()).unwrap(), l, "{name}");
         }
+    }
+}
+
+#[tokio::test]
+async fn stream_ends_error_when_the_model_did_not_finish() {
+    let cases = [
+        ("cut", CUT, "output limit reached", 1),
+        ("mute", TEXT, "pi gave no answer", 0),
+    ];
+    for (name, script, why, messages) in cases {
+        let (launch, paths, spec) = fixture(name, script, None);
+        let ended = stream(&launch, &paths, &spec).await;
+        assert_eq!(ended.status, Status::Error(why.to_string()), "{name}");
+        assert_eq!(Status::read(&paths.status()), ended.status, "{name}");
+        assert_eq!(ended.messages.len(), messages, "{name}");
     }
 }
 

@@ -208,8 +208,10 @@ Tensions: where they truly disagree, and why. Do not flatten them.
 Recommendation: one concrete decision.
 Tripwires: what would make the recommendation wrong, as seen in the voices."
   mapfile -t model_flags < <(model_args "$SYNTH")
-  (cd "$RUN_DIR" && alfred command run --hat "$SYNTH" "${model_flags[@]}" --task "$synth_prompt" --timeout "$TIMEOUT") > "$synth_md"
-  step_done "$synth_md" || die "synthesis produced no output — resume with: --run-id $RUN_ID"
+  (cd "$RUN_DIR" && alfred command run --hat "$SYNTH" "${model_flags[@]}" --task "$synth_prompt" --timeout "$TIMEOUT") > "$synth_md.part" \
+    || die "synthesis failed — resume with: --run-id $RUN_ID"
+  step_done "$synth_md.part" || die "synthesis produced no output — resume with: --run-id $RUN_ID"
+  mv -f "$synth_md.part" "$synth_md"
 fi
 
 echo "── final synthesis ──" >&2

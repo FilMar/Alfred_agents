@@ -12,6 +12,7 @@ use serde_json::Value;
 use super::job::{JobPaths, Status};
 use super::sandbox::{Launch, find_bwrap, wrap};
 use super::spec::RunSpec;
+use super::verdict::verdict;
 
 pub const LOG_RESULT_MAX: usize = 500;
 
@@ -112,6 +113,9 @@ pub async fn stream(launch: &Launch, paths: &JobPaths, spec: &RunSpec) -> Ended 
         (Err(err), _) | (_, Err(err)) => failed(format!("cannot open the run files: {err}")),
     };
     let _ = result.status.write(&paths.status());
+    if result.status != Status::Done {
+        eprintln!("status: {}", result.status.text());
+    }
     debug_assert!(
         result.status.is_terminal(),
         "runner.stream: the status is terminal"
@@ -191,7 +195,7 @@ async fn follow(mut child: Child, out: &File, log: &File) -> Ended {
             println!();
             let _ = (&*out).write_all(b"\n");
             Ended {
-                status: Status::Done,
+                status: verdict(&messages),
                 messages,
             }
         }
