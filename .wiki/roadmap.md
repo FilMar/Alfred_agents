@@ -37,7 +37,6 @@ One line each. An idea becomes blocks only when it is the next goal.
 - Drop empty episodes from `alfred hist search`. [detail](memory_tb_dropped_vault_holds_shared_knowledge)
 - A test for the hook script of the distiller. [detail](memory_distill_starts_on_ingest_by_threshold)
 - `alfred command` cleans up zombie processes.
-- `alfred command run` ends in error when the model stops on a quota or on the output limit. It reports `done` and an empty answer today.
 - `alfred vault search`: a useful snippet when the word is in the page name, and less weight for common words. [detail](memory_vault_search_reads_text_with_no_index)
 - Ritchie: the mutant run as a script; a fixture helper; contract messages carry values; an integration net. [detail](skill_ritchie_contract_messages_carry_values)
 - Annibale: named experts in `.expert/`. [detail](skill_annibale_runs_a_debate_of_made_up_viewpoints)
