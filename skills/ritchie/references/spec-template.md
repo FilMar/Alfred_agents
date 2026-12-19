@@ -28,6 +28,7 @@ as a page, next to the skeleton, and the user looks at the page.
   "invarianti": [
     {"testo": "<regola che vale sempre>", "su": ["<Nome>"]}
   ],
+  "tetto": 50,
   "fatti": ["<un fatto che i contratti non portano, per le run di alfred command>"]
 }
 ```
@@ -39,6 +40,8 @@ as a page, next to the skeleton, and the user looks at the page.
   its subcommands, such as `"cli": "ti"`, `"comandi": ["search"]`.
   They let `overlay.py` find calls that graphify cannot see.
 - `su`: the entities an invariant binds. The page puts a badge on each.
+- `tetto`: optional, default 50. The lines the work may add outside the
+  agreed lines. `check_budget.py` counts them against it.
 - `fatti`: optional. See `tests-and-body.md`, step 1.
 - Every name in `da`, `a`, `comanda` and `su` is an `id` of `entita`.
   `render_page.py` stops on a name it does not know.
@@ -47,7 +50,10 @@ as a page, next to the skeleton, and the user looks at the page.
 
 `spec_page.sh` runs `code_view.py`, which reads the changed files under
 the `codice` paths and colours them with `code_paint.py`. Then it runs
-`render_page.py`. The page has two tabs: Schema and Codice.
+`render_page.py`. The page shows each changed file. Beside the block
+of code where an entity starts (its `struct`, `enum`, `impl` or `fn`,
+found by the `id`), it puts what the entity does and does not do on the
+left, and its flows, invariants and deviations on the right.
 
 1. The user clicks a line in Codice, writes a comment, and copies all the
    comments into chat. Each comment is a question.

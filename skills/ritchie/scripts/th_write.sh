@@ -9,6 +9,7 @@
 #        check_body_diff.py passes. Otherwise the file is left as it was.
 #
 # The run works in a temp directory on copies. It cannot run code.
+# A result over TOKENS_MAX (estimated as chars / 4) is refused and the files stay as they were.
 set -euo pipefail
 
 TESTS_HAT="black-core"
@@ -17,6 +18,8 @@ MODEL="ollama/deepseek-v4.1-flash:1214-cloud"
 THINKING="high"
 TOOLS="read,write,edit,grep,find,ls"
 TIMEOUT_S=1200
+TOKENS_MAX=10000
+CHARS_PER_TOKEN=4
 
 usage() {
   echo "usage: th_write.sh tests|body <todo-file> <spec-file> <test-file>" >&2
@@ -108,8 +111,15 @@ fi
 (cd "$work" && alfred command run --hat "$hat" --model "$MODEL" --thinking "$THINKING" --tools "$TOOLS" \
   --system "$system" --timeout "$TIMEOUT_S" --task "$task")
 
+too_big() {
+  local chars=$1
+  [ $((chars / CHARS_PER_TOKEN)) -le "$TOKENS_MAX" ] \
+    || { echo "the run wrote about $((chars / CHARS_PER_TOKEN)) tokens, over $TOKENS_MAX; work dir: $work" >&2; exit 1; }
+}
+
 if [ "$mode" = tests ]; then
   [ -f "$test_dir/$tests_name" ] || { echo "the run wrote no test file; work dir: $work" >&2; exit 1; }
+  too_big "$(wc -c < "$test_dir/$tests_name")"
   cp "$test_dir/$tests_name" "$test_file"
   echo "tests written: $test_file"
   bad="$(grep -nE '#\[path|^[[:space:]]*//' "$test_file" || true)"
@@ -119,6 +129,7 @@ if [ "$mode" = tests ]; then
     exit 1
   fi
 else
+  too_big "$(( $(wc -c < "$src_dir/$target") - $(wc -c < "$src_dir/$target.todo") ))"
   python3 "$here/check_body_diff.py" "$src_dir/$target.todo" "$src_dir/$target" \
     || { echo "body rejected, $todo_file left as it was; work dir: $work" >&2; exit 1; }
   cp "$src_dir/$target" "$todo_file"

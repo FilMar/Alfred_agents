@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: draw the setup page: the schema from spec.json and the proposed skeleton from the files
+# desc: draw the setup page: the skeleton from the files, with the entity notes beside each block
 # usage: spec_page.sh [--spec <file>] [--no-open]
 set -euo pipefail
 

@@ -63,6 +63,10 @@ The body run reads the tests and the spec. The script runs
 must be unchanged, and no `return` may skip a postcondition. The script
 writes over the todo file only when the check passes.
 
+A result over 10k tokens (estimated as chars / 4) is refused and the
+files stay as they were. A bigger piece of work is split into several
+rounds.
+
 Then the whole suite passes. A test that fails is fixed only if the test
 broke a rule above. Otherwise the body is wrong: Ritchie fixes it in the
 `todo` lines only, and runs `check_body_diff.py` again against a saved

@@ -11,38 +11,23 @@ the ceremony does not.
 
 ## The principles
 
-Seven principles, why each holds, and how to derive a case they do not
-cover: `references/principles.md`. Every rule below follows from them.
-For a case not in the list, derive the answer and name the principle.
-
-Edison is the twin skill: a spike suspends every rule here. A spike that
-becomes a feature is rewritten from scratch; its code is evidence only.
+Seven principles: `references/principles.md`. Every rule below follows
+from them. For a case not in the list, derive the answer and name the
+principle. A spike (edison) suspends every rule here; one that becomes a
+feature is rewritten from scratch.
 
 ## Steps
 
 ### 0. Read the project
 
-```
-alfred rules search "<what you are about to write>"
-```
-
-Then the project's `.wiki/` (via omero) and its CLAUDE.md. A project
+Run `alfred rules search "<what you are about to write>"`. Then the project's `.wiki/` (via omero) and its CLAUDE.md. A project
 rule that is stricter than this skill wins. Read the language's sheet in
 `references/languages/`. If it has none, follow
 `references/adapting-a-language.md` first: write the sheet and present
 it to the user before any code.
 
-If `graphify` is installed, find the code the work touches:
-
-```
-GRAPHIFY_OUT=.graph graphify update .
-GRAPHIFY_OUT=.graph graphify query "<what you are about to write>"
-GRAPHIFY_OUT=.graph graphify affected "<symbol you will change>"
-```
-
-`query` names the files to read. `affected` lists what depends on the
-symbols you will change: that is the blast radius, and it goes into the
-spec. `graphify --help` is the authority on the syntax.
+If `graphify` is installed, use it to find the code the work touches and
+the files that depend on it: `references/graphify.md`.
 
 ### 1. Setup — the user is present
 
@@ -55,8 +40,14 @@ Italian, on the shape of `references/spec-template.md`. It is committed
 with the branch. While the run is open, it is the decision log the work
 resumes from.
 
+Set `tetto` in the spec: the lines the work may add outside the agreed
+ones. Default 50.
+
 Translate the language sheet into a skeleton, in this order, in the
-target files that `codice` names:
+target files that `codice` names. The skeleton holds every file the work
+touches, existing files included: `graphify affected` lists them. In an
+existing file it shows the new fields, variants and signatures, and each
+body that will change keeps its changed lines as one `todo` line:
 
 1. **Structs.** Private fields where the language needs privacy to stop
    the write; plain read-only shapes where the type system already
@@ -76,7 +67,13 @@ round". No other approval comes until the review.
 
 `scripts/th_write.sh` writes the tests, then the bodies, one run each;
 `scripts/check_body_diff.py` checks the body run: details in
-`references/tests-and-body.md`. Chat carries no code text from here on.
+`references/tests-and-body.md`. A result over 10k tokens is refused.
+Chat carries no code text from here on.
+
+Change only the lines the work needs, never a whole file. After each
+change outside the `todo` lines, run `scripts/check_budget.py`. When it
+fails, or the work needs a signature the skeleton lacks, go back to the
+user with the skeleton change.
 
 ### 3. Review — the user is present
 
@@ -90,10 +87,10 @@ then the test suite. All three green before commit.
 Write `review.json` in the project root, in Italian, on the shape of
 `references/review-template.md`. Before the commit, draw the page with
 `scripts/review_page.sh` (it runs `scripts/overlay.py`) and present it:
-the user reads the code here, marked against `concordato.json`, and
-keeps the ability to judge it. The user approves, or sends the work back
-with the copied comments; only those parts repeat, and the review is
-updated each round.
+the user reads the code here, marked against `concordato.json`, with the
+count of not-agreed lines against the tetto. The user approves, or sends
+the work back with the copied comments; only those parts repeat, and the
+review is updated each round.
 
 On approval, `concordato.json` leaves the tree. With a `.wiki/`, omero
 files the decision as a wiki page (the why, in English, `sources` at the

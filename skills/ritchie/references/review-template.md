@@ -20,15 +20,19 @@ itself: green, yellow, red, grey.
   names in `su` the entities it is about, and the page shows it there.
 - `derive`, `giri`: an empty list is valid.
 - `metriche`, `test`, `mutanti`: copied from the script and runner
-  output. A failed test or a surviving mutant shows in red.
+  output. They show in the top bar. A failed test or a surviving mutant
+  shows in red.
 
-`overlay.py` marks a link red only when it sits on a line the work
-changed, so draw the page while the diff is still open. Without
-graphify, `review_page.sh` shows the spec and the review, with no states.
+`overlay.py` gives each flow a state, shown as a dot on the flow. Draw
+the page while the diff is still open. Without graphify, the flows have
+no dots.
 
-The Codice tab compares the code with `concordato.json`:
+The page compares the code with `concordato.json`. Each `scostamenti`
+line shows on the right of the code block of its entity, not in the top
+bar. Marks:
 
-- yellow: a line that was not agreed, or an assert added inside a body
+- yellow: a line that was not agreed, or an assert added inside a body.
+  The header counts them against the tetto.
 - red, struck through: an agreed line that is gone
 - blue edge: a body that replaced a todo line
 - no mark: an agreed line, unchanged
